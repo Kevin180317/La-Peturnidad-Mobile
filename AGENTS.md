@@ -32,7 +32,7 @@
 
 - Expo SDK 58, React Native 0.88, React 19.3
 - TypeScript 6 (strict mode; `tsconfig.json` declara `types: ["jest", "node"]` porque TS 6 ya no carga los `@types/*` solos)
-- Tests: Jest, 33 suites / 256 tests (2026-11-15; `npx jest`). Incluye `follows.service` y `pets.service` (`__tests__/services/`)
+- Tests: Jest, 34 suites / 261 tests (2026-11-28; `npx jest`). Incluye `follows.service` y `pets.service` (`__tests__/services/`)
 - Bun as package manager (bun.lockb). Es el ÚNICO lockfile: `package-lock.json` se eliminó el 2026-10-30 (expo-doctor/EAS se confunden con dos). No usar `npm install`
 
 ## Key Files
@@ -215,6 +215,14 @@ Orden sugerido por costo/beneficio. Tokens = estimado aproximado.
 - **Pendiente de QA (decidido 2026-11-04: esperar a ver si QA lo pide):** "tags" se implementó como hashtags. El ticket "Missing feature #1" trae una captura de Instagram con "Tag people": si QA quería etiquetar PERSONAS (@menciones), falta (buscar usuarios al publicar, guardar etiquetados, notificarlos). El ticket "WhatsApp Image…" (Seguidores) solo traía captura; se asumió el mismo bug de conteos del ticket "Match entre los elementos que sigues"
 - La migración `posts_media_location_tags_links` está aplicada en el remoto pero NO existe como archivo en `supabase/migrations/` (igual que las antiguas, sin baseline)
 - Todoist: los tickets no se movieron desde aquí; el estado lo lleva el usuario
+
+### Fixes de QA (branch `fix-UI/UX`, 2026-11-28; APK preview probado por el usuario, todo OK)
+- `AuthScreen`: `KeyboardAvoidingView` con `behavior="padding"` también en Android (con edge-to-edge el teclado tapaba la contraseña sin scroll)
+- Contraseña: `passwordError` exige 8+, letras, números, un símbolo y sin el mismo carácter 3 veces seguidas; texto en `PASSWORD_HINT`. Solo en la app (registro, reset, seguridad); el login no valida reglas, cuentas viejas siguen entrando
+- Registro: `emailError` (al salir del campo), errores de contraseña y "no coinciden" en vivo
+- "Fecha de nacimiento *" en `register-extended`; `PetForm` hace `trim` de nombre/color/características; "Editar" mascota oculta la lista y hace scroll al formulario (`HomeTab`)
+- Plantillas de correo de Auth en `supabase/templates/` (Confirm signup, Magic Link con `{{ .Token }}`, Change Email Address): se pegan A MANO en el panel (el MCP no configura Auth). Logo desde `https://luckytracker.com.mx/Imagotipo_colore_original.png` (se ve en los correos reales; el preview del panel puede mostrar 404). Panel: "Minimum password length" = 8
+- `eas.json`: `EXPO_PUBLIC_BUILD_EXPIRES` = `"none"` en `preview` (EAS no acepta vacío; valor no-fecha = no vence). Poner fecha ISO para que un build caduque
 
 ### Edge Functions
 - `send-push-notification` (v10) - envía notificaciones FCM v1 con soporte para imagen, canal Android, badge iOS; títulos SIN emojis: `{dueño} busca a {mascota}` y `{quien} dice que encontró a {mascota}`
