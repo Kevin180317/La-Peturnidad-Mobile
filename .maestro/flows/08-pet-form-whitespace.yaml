@@ -1,0 +1,28 @@
+# A whitespace-only pet name/color is rejected after trim. Never saves: no Supabase writes.
+# Env: TEST_EMAIL TEST_PASSWORD
+appId: com.idarko.lapeturnidad
+name: Pet form rejects whitespace-only name
+env:
+  TEST_EMAIL: ${TEST_EMAIL}
+  TEST_PASSWORD: ${TEST_PASSWORD}
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${TEST_EMAIL}", PASSWORD: "${TEST_PASSWORD}" }
+- tapOn: "Registrar mascota"
+- waitForAnimationToEnd
+# Maestro's driver hangs on whitespace-only inputText: type "  a" and erase the "a".
+- tapOn: "Nombre de la mascota"
+- inputText: "  a"
+- eraseText: 1
+- tapOn: "Color principal"
+- inputText: "  a"
+- eraseText: 1
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Registrar mascota"
+    direction: DOWN
+- tapOn: "Registrar mascota"
+- extendedWaitUntil:
+    visible: "Campos requeridos|Error"
+    timeout: 5000

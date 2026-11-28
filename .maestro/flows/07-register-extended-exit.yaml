@@ -1,0 +1,36 @@
+# register-extended: exit asks confirmation (cancel stays, confirm signs out) and empty form is rejected.
+# Opens the screen by deep link after login. Env: TEST_EMAIL TEST_PASSWORD
+appId: com.idarko.lapeturnidad
+name: Register extended - exit dialog and required fields
+env:
+  TEST_EMAIL: ${TEST_EMAIL}
+  TEST_PASSWORD: ${TEST_PASSWORD}
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${TEST_EMAIL}", PASSWORD: "${TEST_PASSWORD}" }
+- openLink: lapeturnidad://register-extended
+- extendedWaitUntil:
+    visible: "Fecha de nacimiento.*"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Completar perfil"
+- tapOn: "Completar perfil"
+- extendedWaitUntil:
+    visible: "Campos requeridos"
+    timeout: 5000
+- pressKey: back
+- extendedWaitUntil:
+    visible: "Salir sin completar"
+    timeout: 5000
+- tapOn: "Cancelar"
+- assertVisible: "Fecha de nacimiento.*"
+- pressKey: back
+- extendedWaitUntil:
+    visible: "Salir sin completar"
+    timeout: 5000
+- tapOn:
+    id: "confirm-modal-confirm"
+- extendedWaitUntil:
+    visible: "Inicia sesión para continuar"
+    timeout: 10000
