@@ -10,4 +10,5 @@ Run from repo root, e.g.:
 - `01` needs two accounts and the 4 `20261107*` migrations on the target Supabase. It restores state (A public, B not following).
 - `02` depends on live suggestions and persists the dismissal.
 - Shared steps live in `.maestro/subflows/` (`login-as`, `logout`, `open-user-profile`).
-- Not validated on an emulator yet: label ambiguity of "Siguiendo" (button vs counter) on the public profile is the likely first fix.
+- Validated on an emulator on 2026-11-11 (3/3); not re-run on `fix-UI/UX`. Watch the "Siguiendo" label: it is now the profile button, the profile counter and a Feed scope pill.
+- `02` works because "Sugeridos para ti" renders above the Feed tabs (default tab Social); the `when:` only guards missing live data.

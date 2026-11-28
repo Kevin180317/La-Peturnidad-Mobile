@@ -17,6 +17,7 @@
 
 - Expo SDK 58 pide Node >= 22.13; con Node 20.10 (máquina anterior). Sin actualizar, `npx expo prebuild` falla (`parseEnv is not a function`): usar `bunx --bun expo prebuild --platform android --clean --no-install` y, para Gradle, un script `node` (fuera del repo) que ejecute `bun --bun "$@"` al inicio del `PATH`. Detalle: `docs/auto_testing/EMULATOR_RUN_2026-11-07.md`
 - Con Node 26 (nvm, 2026-11-11) `npx expo prebuild --platform android --clean --no-install` funciona sin el rodeo de Bun. JDK 17 en `~/tools/jdk-17` (`JAVA_HOME` + `PATH`), Android SDK en `~/Android/Sdk`, AVD `Medium_Phone_API_37.0`, Maestro 2.11.0 en `~/.maestro/bin`
+- Máquina actual (2026-11-28): solo Node 20.10 en nvm (no hay Node 26), JDK 17 en `~/tools/jdk-17.0.20+8`, AVD `Pixel_8` (API 37.2). El APK local se compila con el shim de `node` → `bun --bun` y `./gradlew :app:createBundleReleaseJsAndAssets --rerun assembleRelease -PreactNativeArchitectures=x86_64` (~7 min con caché). Maestro: 10 flujos en `.maestro/flows/` pasan 10/10 (2026-11-28); si el driver se cuelga con `DEADLINE_EXCEEDED` en `inputText`, `adb shell am force-stop dev.mobile.maestro` (y `dev.mobile.maestro.test`) + `adb forward --remove-all`. Detalle: `docs/E2E_SESSION_STATUS.md`
 - El APK local NECESITA `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` en el entorno al compilar (sin `.env` la app se cierra al abrir con "Faltan variables de entorno de Supabase"; los valores están en `eas.json`, perfil `development`). Si `createBundleReleaseJsAndAssets` sale `UP-TO-DATE` el bundle viejo se reutiliza: recompilar con `--rerun-tasks`
 - APK de prueba local: `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64` (~17 min la primera vez; `android/` no va a git)
 - Cuentas de prueba (normal y admin) en `.maestro/.env` (ignorado por git). Flujos de E2E para CI: `.maestro/flows/`; flujos de seguidores (perfil privado, solicitudes, sugeridos; 2 cuentas, solo local): `.maestro/followers/` (ver su README; en `.maestro/.env` los valores con espacios van entre comillas); flujos para capturar imágenes de la documentación: `.maestro/screenshots/` (NO idempotentes: crean datos en el Supabase real)
@@ -203,7 +204,7 @@ Orden sugerido por costo/beneficio. Tokens = estimado aproximado.
 - Selectores largos: usar `OptionSheet` (hoja blanca legible), no `@react-native-picker/picker` (en Android se ve oscuro e ilegible)
 - Bucket `alternate`: límite 5 MB, solo imágenes
 - Storage: no se puede borrar con SQL (`storage.protect_delete()`); usar el panel o la API de Storage
-- NO probado: el push FCM de punta a punta con el build SDK 58 (el token sí se registra en `device_tokens`; falta un segundo dispositivo). La bandeja sí funciona
+- Push FCM de punta a punta con el build SDK 58: verificado a mano por el usuario el 2026-11-28 (junto con el resto del checklist de QA en teléfono, ver `docs/BACKLOG.md`). La bandeja también funciona
 - Pendiente en panel: SMTP (Resend), "Secure email change", OTP 8 dígitos, URL permitida `https://luckytracker.com.mx/email-confirmed`, plan Pro o respaldos manuales. Sin migración baseline todavía (las migraciones antiguas se aplicaron desde el panel)
 
 ### Tareas de QA de Todoist (2026-11-04, HECHO: commit y build probado por el usuario, funciona)

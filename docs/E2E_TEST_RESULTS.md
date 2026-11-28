@@ -8,12 +8,11 @@
 
 ## Run log
 
-> Review 2026-11-07: the flows were updated for the UI V2 redesign on 2026-11-05 (commit `6e44296`: logout confirm uses `testID="confirm-modal-confirm"`, `complete-profile` matches the new phone/birth date/colonia fields). No run since then is recorded. The local `node_modules` was also stale on 2026-11-07 (`expo-router/react-navigation` missing), so Jest could not run here; reinstall with `bun install --frozen-lockfile` before the next run.
-
 Newest first. Status: ✅ pass · ❌ fail · ⚠️ flaky · ⏳ not run.
 
 | Date | Where | Commit | Flows run | Passed | Failed | Notes |
 |---|---|---|---|---|---|---|
+| 2026-11-28 | Local emulator (Pixel_8, API 37, release APK x86_64 rebuilt from the branch) | `0a18cfe` (`fix-UI/UX`) | 10 (all of `.maestro/flows/`) | 10 | 0 | Flows 06–10 are new. First pass was 7/10: 06 and 10 had wrong selectors (keyboard covering fields; hidden list title), 08 hit a Maestro driver timeout. Fixed and rerun: 10/10. Followers and screenshot flows not run. |
 | 2026-11-11 | Local emulator (Medium_Phone_API_37.0, release APK x86_64) | `0b78555` (`QA_v2`) | 3 (followers) | 3 | 0 | Only `.maestro/followers/` was run; the 5 CI flows were not re-run on `QA_v2`. First attempts failed on selectors (see [`auto_testing/FOLLOWERS_RUN_2026-11-11.md`](auto_testing/FOLLOWERS_RUN_2026-11-11.md)). |
 | 2026-11-07 | Local emulator (Pixel_8, API 37, release APK x86_64) | `33fa8b5` + local docs | 5 | 5 | 0 | All 5 flows passed in 2m 41s (see [`auto_testing/EMULATOR_RUN_2026-11-07.md`](auto_testing/EMULATOR_RUN_2026-11-07.md)) |
 | 2026-11-05 | — | `6e44296` | 0 | — | — | Flows 05 and `complete-profile` updated for UI V2. Not run. |
@@ -32,9 +31,14 @@ Newest first. Status: ✅ pass · ❌ fail · ⚠️ flaky · ⏳ not run.
 | 03 | `03-login-bad-credentials.yaml` | Wrong credentials → "Error de autenticación" | No | ✅ | 2026-11-07 (emulator) |
 | 04 | `04-login-success-and-relogin.yaml` | Login → (complete profile if new) → dashboard; auto-login after relaunch | Yes | ✅ | 2026-11-07 (emulator) |
 | 05 | `05-logout.yaml` | Profile → "Cerrar Sesión" → ConfirmModal → onboarding → login | Yes | ✅ | 2026-11-07 (emulator) |
+| 06 | `06-register-validation.yaml` | Register: bad email on blur, password rules (length, symbol, 3 repeated chars), "Contraseña segura", mismatch. Never submits | No | ✅ | 2026-11-28 (emulator) |
+| 07 | `07-register-extended-exit.yaml` | register-extended (by deep link): empty form toast, back → "Salir sin completar" (cancel stays, confirm → login) | Yes | ✅ | 2026-11-28 (emulator) |
+| 08 | `08-pet-form-whitespace.yaml` | Pet form rejects a whitespace-only name/color (trim). Never saves | Yes | ✅ | 2026-11-28 (emulator) |
+| 09 | `09-feed-scope.yaml` | Feed → Social: "Buscar usuarios" field and Para ti / Siguiendo / Mías pills | Yes | ✅ | 2026-11-28 (emulator) |
+| 10 | `10-new-chat-sheet.yaml` | Mensajes "+" opens the "Nuevo mensaje" sheet (assumes the account follows a user in Tijuana, or shows the empty hint) | Yes | ✅ | 2026-11-28 (emulator) |
 | — | `subflows/complete-profile.yaml` | Fills "Completa tu perfil" (CP 22220 / Hacienda el Colorado) | — | Used by 04 | — |
 
-Verified 2026-11-07 on a local emulator; JUnit result summarized in the run report.
+01–05 were last verified 2026-11-07 and re-verified in the 2026-11-28 full run (10/10).
 
 ### Followers flows (`.maestro/followers/`, not run by CI)
 
@@ -48,23 +52,23 @@ Need `TEST_*` and `ADMIN_*` accounts (`.maestro/.env`, plus `TEST_NAME` and `ADM
 
 ## Coverage by screen
 
-5 of 27 routes covered (all auth). **0 of 5 dashboard tabs** (Inicio, Feed, Emergencia, Mensajes, Perfil) have feature coverage beyond appearing on screen.
+Auth, register validation and a few read-only dashboard checks are covered. No dashboard tab (Inicio, Feed, Emergencia, Mensajes, Perfil) has full feature coverage (create/edit/delete flows are missing).
 
 | Area | Screen / feature | E2E covered |
 |---|---|---|
 | Auth | `index.tsx` (onboarding: skip) | ✅ |
 | Auth | `index.tsx` (onboarding: all slides to "Comenzar") | ❌ |
 | Auth | `login.tsx` | ✅ |
-| Auth | `register-extended.tsx` (complete profile) | ✅ (bootstrap only) |
-| Auth | `register.tsx` | ❌ |
+| Auth | `register-extended.tsx` (complete profile) | ✅ bootstrap, empty-form toast and exit dialog (07); filled submit ❌ |
+| Auth | `register.tsx` | ⚠️ validation only (06); real signup ❌ |
 | Auth | `email-confirmacion.tsx` | ❌ |
 | Auth | `forgot-password.tsx` → `verify-otp.tsx` → `reset-password.tsx` | ❌ |
 | Session | Auto-login on relaunch | ✅ |
 | Session | Logout | ✅ |
-| Dashboard · Inicio | Add / edit / delete pet (`PetForm`, `PetDetailModal`) | ❌ |
+| Dashboard · Inicio | Add / edit / delete pet (`PetForm`, `PetDetailModal`) | ⚠️ whitespace-name validation only (08); add/edit/delete ❌ |
 | Dashboard · Emergencia | Create alert, delete alert, "found pet", empty state | ❌ |
-| Dashboard · Feed | Segments (Emergencias / Anuncios / Social), post, comment, tag filter, delete | ❌ |
-| Dashboard · Mensajes | Conversation list, open chat | ❌ |
+| Dashboard · Feed | Segments (Emergencias / Anuncios / Social), post, comment, tag filter, delete | ⚠️ scope pills and user search field (09); post/comment/tag/delete ❌ |
+| Dashboard · Mensajes | Conversation list, open chat | ⚠️ "Nuevo mensaje" sheet opens (10); open/send chat ❌ |
 | Dashboard · Perfil | Profile photo, menu actions | ❌ (logout only) |
 | Social | `buscar.tsx` | ⚠️ Usuarios tab, empty query (F03); search and the other tabs ❌ |
 | Social | `grupos.tsx`, `grupos/[id].tsx` | ❌ |
@@ -91,11 +95,13 @@ Need `TEST_*` and `ADMIN_*` accounts (`.maestro/.env`, plus `TEST_NAME` and `ADM
 | P0 | Delete alert | ⏳ Todo | Also serves as cleanup |
 | P0 | Mark pet found ("Lo encontré") | ⏳ Todo | Needs a 2nd account or a seeded alert |
 | P0 | Emergencia empty state → "Registrar mascota" | ⏳ Todo | Needs an account with no pets |
-| P1 | Register (validation + duplicate email) | ⏳ Todo | Full signup needs email confirmation |
+| P1 | Register (validation + duplicate email) | ⚠️ Validation done (06); duplicate email Todo | Full signup needs email confirmation |
 | P1 | Forgot password → OTP → reset | ⏳ Todo | Validation only, unless OTP can be read from Supabase |
 | P1 | Full onboarding + no repeat after relaunch | ⏳ Todo | — |
 | P1 | Edit profile | ⏳ Todo | — |
-| P2 | Feed: post / comment / delete, and the three segments | ⏳ Todo | — |
+| P2 | Feed: post / comment / delete, and the three segments | ⚠️ Scope pills done (09); post / comment / delete Todo | After publishing, the feed switches to "Mías" |
+| P2 | Blocked user hidden both ways | ⏳ Todo | Needs 2 accounts (local only) |
+| P3 | Email confirmation screen: "Reenviar correo electrónico" and cooldown text | ⏳ Todo | — |
 | P2 | Anuncios: new notice / comment / delete | ⏳ Todo | — |
 | P2 | Buscar (3 tabs, open result) | ⏳ Todo | Needs predictable seed data |
 | P2 | Grupos: join / leave | ⏳ Todo | — |
@@ -116,4 +122,7 @@ Need `TEST_*` and `ADMIN_*` accounts (`.maestro/.env`, plus `TEST_NAME` and `ADM
 | No seed / teardown for test data | Flows that create data will pile up records on the test account | ⏳ Open |
 | Single test account in CI (`E2E_TEST_EMAIL`) | CI can't test two-user features. Locally the followers flows use `TEST_*` + `ADMIN_*` | ⏳ Open (CI has no second account) |
 | CI runs `.maestro/flows/`, not `.maestro` | `config.yaml` is ignored; future tags or ordering won't apply in CI | ⏳ Open |
+| Maestro driver hangs (`DEADLINE_EXCEEDED` on `inputText`) on back-to-back local runs or under CPU load | A flow fails without being wrong; reset the driver (see `E2E_SESSION_STATUS.md`). May also hit the CI emulator | ⏳ Open (watch the nightly) |
+| `.maestro/.env` keys are lowercase and its passwords lack a symbol | Flows need `-e TEST_EMAIL=...`; signup/reset flows would fail the new password rules | ⏳ Open |
+| Build expiry gate ("Esta versión de prueba venció") has no flow | A build with a past `EXPO_PUBLIC_BUILD_EXPIRES` fails every flow at the first assert; covered by the Jest test `buildExpiry.test.ts` only | Accepted |
 | No saved run reports | Results can't be checked after the fact | ⏳ Open (use the CI JUnit artifact; keep local `--format junit` output) |
