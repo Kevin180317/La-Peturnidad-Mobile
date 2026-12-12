@@ -1,0 +1,41 @@
+# Register form validation (client side only, never submits: no Supabase writes).
+appId: com.idarko.lapeturnidad
+name: Register validation - email, password rules, mismatch
+---
+- launchApp:
+    clearState: true
+- tapOn: "Saltar"
+- extendedWaitUntil:
+    visible: "Inicia sesión para continuar"
+    timeout: 10000
+- tapOn: "Regístrate"
+- extendedWaitUntil:
+    visible: "Correo electrónico"
+    timeout: 10000
+# Bad email: error shows on blur
+- tapOn: "ejemplo@correo.com"
+- inputText: "no-es-correo"
+- tapOn: "Confirmar contraseña"
+- assertVisible: "Escribe un correo válido.*"
+# Password rules, live
+- tapOn: "Contraseña"
+- inputText: "abc1!"
+- assertVisible: ".*al menos 8 caracteres.*"
+- eraseText: 10
+- inputText: "abcdefg1"
+- assertVisible: ".*al menos un símbolo.*"
+- eraseText: 10
+- inputText: "aaa1!bcd"
+- assertVisible: ".*3 veces seguidas.*"
+- eraseText: 10
+- inputText: "Lucky#2026"
+- assertVisible: "Contraseña segura"
+# Mismatch (keyboard covers the confirm field)
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Confirmar contraseña"
+- tapOn: "Confirmar contraseña"
+- inputText: "Otra#2026"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Las contraseñas no coinciden"

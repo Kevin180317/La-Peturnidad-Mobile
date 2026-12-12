@@ -17,6 +17,7 @@
 
 - Expo SDK 58 pide Node >= 22.13; con Node 20.10 (máquina anterior). Sin actualizar, `npx expo prebuild` falla (`parseEnv is not a function`): usar `bunx --bun expo prebuild --platform android --clean --no-install` y, para Gradle, un script `node` (fuera del repo) que ejecute `bun --bun "$@"` al inicio del `PATH`. Detalle: `docs/auto_testing/EMULATOR_RUN_2026-11-07.md`
 - Con Node 26 (nvm, 2026-11-11) `npx expo prebuild --platform android --clean --no-install` funciona sin el rodeo de Bun. JDK 17 en `~/tools/jdk-17` (`JAVA_HOME` + `PATH`), Android SDK en `~/Android/Sdk`, AVD `Medium_Phone_API_37.0`, Maestro 2.11.0 en `~/.maestro/bin`
+- Máquina actual (2026-11-28): solo Node 20.10 en nvm (no hay Node 26), JDK 17 en `~/tools/jdk-17.0.20+8`, AVD `Pixel_8` (API 37.2). El APK local se compila con el shim de `node` → `bun --bun` y `./gradlew :app:createBundleReleaseJsAndAssets --rerun assembleRelease -PreactNativeArchitectures=x86_64` (~7 min con caché). Maestro: 10 flujos en `.maestro/flows/` pasan 10/10 (2026-11-28); si el driver se cuelga con `DEADLINE_EXCEEDED` en `inputText`, `adb shell am force-stop dev.mobile.maestro` (y `dev.mobile.maestro.test`) + `adb forward --remove-all`. Detalle: `docs/E2E_SESSION_STATUS.md`
 - El APK local NECESITA `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` en el entorno al compilar (sin `.env` la app se cierra al abrir con "Faltan variables de entorno de Supabase"; los valores están en `eas.json`, perfil `development`). Si `createBundleReleaseJsAndAssets` sale `UP-TO-DATE` el bundle viejo se reutiliza: recompilar con `--rerun-tasks`
 - APK de prueba local: `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64` (~17 min la primera vez; `android/` no va a git)
 - Cuentas de prueba (normal y admin) en `.maestro/.env` (ignorado por git). Flujos de E2E para CI: `.maestro/flows/`; flujos de seguidores (perfil privado, solicitudes, sugeridos; 2 cuentas, solo local): `.maestro/followers/` (ver su README; en `.maestro/.env` los valores con espacios van entre comillas); flujos para capturar imágenes de la documentación: `.maestro/screenshots/` (NO idempotentes: crean datos en el Supabase real)
@@ -32,7 +33,7 @@
 
 - Expo SDK 58, React Native 0.88, React 19.3
 - TypeScript 6 (strict mode; `tsconfig.json` declara `types: ["jest", "node"]` porque TS 6 ya no carga los `@types/*` solos)
-- Tests: Jest, 33 suites / 256 tests (2026-11-15; `npx jest`). Incluye `follows.service` y `pets.service` (`__tests__/services/`)
+- Tests: Jest, 34 suites / 261 tests (2026-11-28; `npx jest`). Incluye `follows.service` y `pets.service` (`__tests__/services/`)
 - Bun as package manager (bun.lockb). Es el ÚNICO lockfile: `package-lock.json` se eliminó el 2026-10-30 (expo-doctor/EAS se confunden con dos). No usar `npm install`
 
 ## Key Files
@@ -203,7 +204,7 @@ Orden sugerido por costo/beneficio. Tokens = estimado aproximado.
 - Selectores largos: usar `OptionSheet` (hoja blanca legible), no `@react-native-picker/picker` (en Android se ve oscuro e ilegible)
 - Bucket `alternate`: límite 5 MB, solo imágenes
 - Storage: no se puede borrar con SQL (`storage.protect_delete()`); usar el panel o la API de Storage
-- NO probado: el push FCM de punta a punta con el build SDK 58 (el token sí se registra en `device_tokens`; falta un segundo dispositivo). La bandeja sí funciona
+- Push FCM de punta a punta con el build SDK 58: verificado a mano por el usuario el 2026-11-28 (junto con el resto del checklist de QA en teléfono, ver `docs/BACKLOG.md`). La bandeja también funciona
 - Pendiente en panel: SMTP (Resend), "Secure email change", OTP 8 dígitos, URL permitida `https://luckytracker.com.mx/email-confirmed`, plan Pro o respaldos manuales. Sin migración baseline todavía (las migraciones antiguas se aplicaron desde el panel)
 
 ### Tareas de QA de Todoist (2026-11-04, HECHO: commit y build probado por el usuario, funciona)
@@ -215,6 +216,14 @@ Orden sugerido por costo/beneficio. Tokens = estimado aproximado.
 - **Pendiente de QA (decidido 2026-11-04: esperar a ver si QA lo pide):** "tags" se implementó como hashtags. El ticket "Missing feature #1" trae una captura de Instagram con "Tag people": si QA quería etiquetar PERSONAS (@menciones), falta (buscar usuarios al publicar, guardar etiquetados, notificarlos). El ticket "WhatsApp Image…" (Seguidores) solo traía captura; se asumió el mismo bug de conteos del ticket "Match entre los elementos que sigues"
 - La migración `posts_media_location_tags_links` está aplicada en el remoto pero NO existe como archivo en `supabase/migrations/` (igual que las antiguas, sin baseline)
 - Todoist: los tickets no se movieron desde aquí; el estado lo lleva el usuario
+
+### Fixes de QA (branch `fix-UI/UX`, 2026-11-28; APK preview probado por el usuario, todo OK)
+- `AuthScreen`: `KeyboardAvoidingView` con `behavior="padding"` también en Android (con edge-to-edge el teclado tapaba la contraseña sin scroll)
+- Contraseña: `passwordError` exige 8+, letras, números, un símbolo y sin el mismo carácter 3 veces seguidas; texto en `PASSWORD_HINT`. Solo en la app (registro, reset, seguridad); el login no valida reglas, cuentas viejas siguen entrando
+- Registro: `emailError` (al salir del campo), errores de contraseña y "no coinciden" en vivo
+- "Fecha de nacimiento *" en `register-extended`; `PetForm` hace `trim` de nombre/color/características; "Editar" mascota oculta la lista y hace scroll al formulario (`HomeTab`)
+- Plantillas de correo de Auth en `supabase/templates/` (Confirm signup, Magic Link con `{{ .Token }}`, Change Email Address): se pegan A MANO en el panel (el MCP no configura Auth). Logo desde `https://luckytracker.com.mx/Imagotipo_colore_original.png` (se ve en los correos reales; el preview del panel puede mostrar 404). Panel: "Minimum password length" = 8
+- `eas.json`: `EXPO_PUBLIC_BUILD_EXPIRES` = `"none"` en `preview` (EAS no acepta vacío; valor no-fecha = no vence). Poner fecha ISO para que un build caduque
 
 ### Edge Functions
 - `send-push-notification` (v10) - envía notificaciones FCM v1 con soporte para imagen, canal Android, badge iOS; títulos SIN emojis: `{dueño} busca a {mascota}` y `{quien} dice que encontró a {mascota}`

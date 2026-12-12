@@ -1,6 +1,6 @@
 import { AuthScreen, FieldLabel } from "@/components/auth/AuthScreen";
 import { PrimaryButton } from "@/components/kit/Kit";
-import { authErrorMessage, authService, passwordError } from "@/services/auth.service";
+import { authErrorMessage, authService, PASSWORD_HINT, passwordError } from "@/services/auth.service";
 import { PasswordInput } from "@/components/PasswordInput";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -112,7 +112,7 @@ export default function ResetPasswordScreen() {
           autoComplete="new-password"
           accessibilityLabel="Nueva contraseña"
         />
-        <Text className="text-gray-500 text-xs mt-1.5 ml-1">Mínimo 8 caracteres, con letras y números</Text>
+        <Text className="text-gray-500 text-xs mt-1.5 ml-1">{PASSWORD_HINT}</Text>
       </View>
 
       <FieldLabel>Confirmar contraseña</FieldLabel>

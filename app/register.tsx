@@ -1,6 +1,6 @@
 import { AuthScreen, FieldLabel } from "@/components/auth/AuthScreen";
 import { Field, PrimaryButton } from "@/components/kit/Kit";
-import { authErrorMessage, authService, passwordError } from "@/services/auth.service";
+import { authErrorMessage, authService, emailError, PASSWORD_HINT, passwordError } from "@/services/auth.service";
 import { PasswordInput } from "@/components/PasswordInput";
 import { openLegalUrl } from "@/utils/legal";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +22,11 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // El error de correo se muestra al salir del campo (mientras escribe siempre sería inválido)
+  const [emailTouched, setEmailTouched] = useState(false);
+  const shownEmailError = emailTouched && email.trim() ? emailError(email) : null;
+  const shownPasswordError = password.trim() ? passwordError(password.trim()) : null;
+  const passwordsDiffer = !!confirmPassword && password.trim() !== confirmPassword.trim();
 
   const handleRegister = async () => {
     const trimmedEmail = email.trim();
@@ -35,6 +40,13 @@ export default function RegisterScreen() {
         text2: "Todos los campos son obligatorios",
         visibilityTime: 3000,
       });
+      return;
+    }
+
+    const badEmail = emailError(trimmedEmail);
+    if (badEmail) {
+      setEmailTouched(true);
+      Toast.show({ type: "error", text1: "Error de validación", text2: badEmail, visibilityTime: 3000 });
       return;
     }
 
@@ -170,6 +182,8 @@ export default function RegisterScreen() {
         keyboardType="email-address"
         autoComplete="email"
         accessibilityLabel="Correo electrónico"
+        onBlur={() => setEmailTouched(true)}
+        error={shownEmailError}
       />
 
       <FieldLabel>Contraseña</FieldLabel>
@@ -182,7 +196,13 @@ export default function RegisterScreen() {
           autoComplete="new-password"
           accessibilityLabel="Contraseña"
         />
-        <Text className="text-gray-500 text-xs mt-1.5 ml-1">Mínimo 8 caracteres, con letras y números</Text>
+        {shownPasswordError ? (
+          <Text className="text-red-600 text-xs mt-1.5 ml-1">{shownPasswordError}</Text>
+        ) : password.trim() ? (
+          <Text className="text-[#007275] text-xs font-semibold mt-1.5 ml-1">Contraseña segura</Text>
+        ) : (
+          <Text className="text-gray-500 text-xs mt-1.5 ml-1">{PASSWORD_HINT}</Text>
+        )}
       </View>
 
       <FieldLabel>Confirmar contraseña</FieldLabel>
@@ -195,6 +215,7 @@ export default function RegisterScreen() {
           autoComplete="new-password"
           accessibilityLabel="Confirmar contraseña"
         />
+        {passwordsDiffer && <Text className="text-red-600 text-xs mt-1.5 ml-1">Las contraseñas no coinciden</Text>}
       </View>
 
       <TouchableOpacity

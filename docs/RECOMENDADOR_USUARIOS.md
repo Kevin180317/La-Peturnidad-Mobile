@@ -22,9 +22,6 @@ Excluye: yo, a quienes ya sigo y bloqueos en cualquier sentido. Desempate: más 
 `user_profiles.is_private`: sus publicaciones y mascotas solo las ven el dueño, sus seguidores y moderación (RLS vía `can_view_user`). Nombre, foto y ciudad siguen visibles (buscador y sugerencias). Seguir NO requiere aprobación.
 
 ## Datos de prueba
-1000 usuarios `seedN@seed.invalid` (20 % privados, 0-3 mascotas, 5-25 seguimientos: 70 % dentro de su colonia, 30 % a perfiles populares). Para borrarlos (cascada en la base; fotos no hay):
+Plan original: 1000 usuarios. Por ahora (2026-12-05) son **100**, con `supabase/seed/seed_100_users.sql`: usuarios `seed1@seed.invalid` a `seed100@seed.invalid` en 10 colonias de Tijuana (10 por colonia), 20 % privados, 0-3 mascotas (150 en total) y 5-25 seguimientos cada uno (~1500 en total, ~50 % dentro de su colonia y el resto a los "populares", usuarios 1-20). Solo se siguen entre ellos: las cuentas reales no reciben seguimientos ni avisos. La contraseña de cada uno es aleatoria, así que nadie puede iniciar sesión con ellos. Correrlo de nuevo no duplica nada.
 
-```sql
-delete from auth.users where email like '%@seed.invalid';
-```
-Revisar que las tablas con FK a `auth.users` tengan `on delete cascade`; si alguna no, borrar antes sus filas.
+Se corre en el SQL editor de Supabase: plan free, sin ramas, así que va directo al proyecto real. Para borrarlos: `supabase/seed/delete_seed_users.sql` (borra primero seguimientos, solicitudes, sugerencias descartadas, mascotas y perfiles, y al final `auth.users`). Ambos scripts se probaron en un Postgres 16 local con un esquema mínimo; no incluía los triggers ni las políticas que se aplicaron desde el panel.

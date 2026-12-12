@@ -1,6 +1,6 @@
 # Progress — Lucky Tracker
 
-> Living dev log by phase. Last updated: 2026-11-07. For the very latest state, [`../AGENTS.md`](../AGENTS.md) (Spanish, "Progress" section) is the most detailed source; this file keeps the English summary.
+> Living dev log by phase. Last updated: 2026-11-28. For the very latest state, [`../AGENTS.md`](../AGENTS.md) (Spanish, "Progress" section) is the most detailed source; this file keeps the English summary.
 > Condensed history and project origin: [`MILESTONES.md`](MILESTONES.md). Short-term task list: [`BACKLOG.md`](BACKLOG.md).
 
 Phases are listed in chronological order. **Phases 1–12 are historical:** several things they mention no longer exist (`utils/theme.ts`, `constants/Colors.ts`, `components/Button.tsx`, `components/EmptyState.tsx`, `services/matching.service.ts`, the Comunidad tab) and the teal changed again (current value `#007275`, see [`BRANDING.md`](BRANDING.md)). Phases 13–17 below describe the current app.
@@ -285,6 +285,17 @@ Phases are listed in chronological order. **Phases 1–12 are historical:** seve
 | **Screenshots and diagrams** | 52 screenshots re-captured with flows in `.maestro/screenshots/`; `FLOW_DIAGRAM*.html` rewritten (39 screens) — report: [`auto_testing/EMULATOR_RUN_2026-11-07.md`](auto_testing/EMULATOR_RUN_2026-11-07.md) |
 | **Findings** | Four small app issues (user search by full name, unread badge, one copy string, word capitalization) listed in `BACKLOG.md` |
 
+## ✅ Phase 19 — QA fixes and E2E expansion (2026-11-09 → 2026-11-28)
+
+| Item | Notes |
+|---|---|
+| **Followers and privacy** | Private profiles, follow requests (`/solicitudes`), suggested users, followed-users list in Buscar, new-chat sheet ("Nuevo mensaje"), feed scopes Para ti / Siguiendo / Mías; two-way block filtering via `get_hidden_user_ids` and `terms_accepted_at` (both migrations applied 2026-11-09) |
+| **Auth fixes** | Password rules: 8+, letters, numbers, a symbol, no character repeated 3 times (`passwordError`, `PASSWORD_HINT`; client only, login does not validate); `emailError` on blur; live "no coinciden"; register-extended asks "Salir sin completar" on back and signs out; `KeyboardAvoidingView` padding on Android |
+| **Pets** | Name/color/features trimmed; "Editar" hides the list and scrolls to the form |
+| **Build expiry** | `EXPO_PUBLIC_BUILD_EXPIRES` + `isBuildExpired` gate; `preview` is `"none"` now |
+| **Email templates** | `supabase/templates/` (confirm signup, magic link, change email), pasted by hand in the Supabase panel |
+| **E2E** | 10 CI flows, 10/10 on an emulator with a freshly built APK (flows 06–10 are new) — see [`E2E_TEST_RESULTS.md`](E2E_TEST_RESULTS.md) |
+
 ---
 
 ## 🔧 Open work / technical debt
@@ -295,9 +306,8 @@ Open tasks with dates and owners live in [`BACKLOG.md`](BACKLOG.md). Longer-term
 
 | Item | Notes |
 |---|---|
-| **Launch blockers** | Phone QA on the new build, legal pages published and reviewed, Play Console listing, production build — see `BACKLOG.md` |
-| **Push end to end** | FCM delivery with the SDK 58 build needs a second device |
-| **E2E coverage** | Only the auth flows are covered, and they were adapted to UI V2 but not re-run. Plan: [`E2E_SESSION_STATUS.md`](E2E_SESSION_STATUS.md) |
+| **Launch blockers** | Play Console listing and the `production` build — see `BACKLOG.md`. Phone QA was verified manually on 2026-11-28 and legal pages were published and checked 2026-11-09 |
+| **E2E coverage** | 10 CI flows pass, but none creates data: add/edit/delete pet, alerts, posts, groups and chat send are missing; followers and screenshot flows were not re-run on this branch. Plan: [`E2E_SESSION_STATUS.md`](E2E_SESSION_STATUS.md) |
 
 ### 🟡 Medium priority
 

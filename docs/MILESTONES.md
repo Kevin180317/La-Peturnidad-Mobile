@@ -1,6 +1,6 @@
 # Milestones — Lucky Tracker
 
-> Condensed history of what's been built. Project span: first commit 2025-05-31 → latest 2026-11-07.
+> Condensed history of what's been built. Project span: first commit 2025-05-31 → latest 2026-11-28.
 > For line-by-line detail see [`PROGRESS.md`](PROGRESS.md), which is the source of truth. Open work lives in `PROGRESS.md` ("Open work / technical debt") and [`BACKLOG.md`](BACKLOG.md).
 
 ## How this project started
@@ -32,6 +32,7 @@ The palette shipped largely as designed (see [`BRANDING.md`](BRANDING.md) for ho
 | **16 · Supabase closure and SDK 58** (2026-11-03/05) | `public_profiles` view and contact RPCs, `user_profiles` closed, min age 18, E.164 phones, SDK 54 → 58, no emojis, text limits |
 | **17 · QA tickets** (2026-11-04) | Follower counters, social posts with up to 5 images, location, tags and links, Feed with tag filter, camera permission |
 | **18 · Docs and emulator run** (2026-11-07) | Docs reorganized and translated, screenshots and flow diagrams refreshed for UI V2, local release build, Maestro auth flows 5/5 on an emulator |
+| **19 · QA fixes and E2E expansion** (2026-11-09/28) | Followers and private profiles, two-way blocks, stronger password rules, register-extended exit dialog, build-expiry gate, email templates, 10 Maestro CI flows passing |
 
 ## Documentation
 

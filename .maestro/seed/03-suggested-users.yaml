@@ -1,0 +1,26 @@
+# Test 3: "Sugeridos para ti" shows for a seed user; follow one and dismiss one.
+# Env: SEED_EMAIL SEED_PASSWORD. Unlike followers/02 the section is REQUIRED (seed users have colonia neighbours + popular users).
+# NOT restored: the follow and the dismissal persist (see README for the SQL to undo them).
+appId: com.idarko.lapeturnidad
+name: Seed - suggested users
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${SEED_EMAIL}", PASSWORD: "${SEED_PASSWORD}" }
+- tapOn: "Feed"
+- extendedWaitUntil:
+    visible: "Sugeridos para ti"
+    timeout: 10000
+- assertVisible: "Seguir a .*"
+- tapOn: "Seguir a .*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Descartar a .*"
+    commands:
+      - tapOn: "Descartar a .*"
+      - waitForAnimationToEnd:
+          timeout: 3000
+# screen still alive
+- assertVisible: "Feed"

@@ -35,7 +35,9 @@ export function AuthScreen({
     <KeyboardAvoidingView
       className="flex-1 bg-[#faf5e0]"
       style={headerless ? { paddingTop: insets.top } : undefined}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      // Android también usa padding: con edge-to-edge (SDK 58) la ventana no se encoge sola y un
+      // teclado alto tapaba la contraseña sin dejar hacer scroll
+      behavior="padding"
       keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
     >
       {headerless && <StatusBar style="dark" />}

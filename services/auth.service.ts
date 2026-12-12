@@ -13,7 +13,9 @@ const RATE_LIMIT_CODES = new Set([
 
 export const PASSWORD_MIN_LENGTH = 8;
 
-// Free tier sin "leaked password protection": exigimos largo mínimo y letras + números en el cliente
+export const PASSWORD_HINT = `Mínimo ${PASSWORD_MIN_LENGTH} caracteres, con letras, números y un símbolo (!, #, $...). Sin repetir el mismo carácter 3 veces seguidas`;
+
+// Free tier sin "leaked password protection": las reglas se validan en el cliente
 export function passwordError(password: string): string | null {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`;
@@ -21,7 +23,17 @@ export function passwordError(password: string): string | null {
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
     return "La contraseña debe incluir letras y números";
   }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    return "La contraseña debe incluir al menos un símbolo (!, #, $...)";
+  }
+  if (/(.)\1\1/.test(password)) {
+    return "No repitas el mismo carácter 3 veces seguidas";
+  }
   return null;
+}
+
+export function emailError(email: string): string | null {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? null : "Escribe un correo válido (ejemplo@correo.com)";
 }
 
 export const GENERIC_AUTH_ERROR = "Ocurrió un error. Intenta de nuevo más tarde";

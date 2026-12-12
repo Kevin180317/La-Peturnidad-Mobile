@@ -1,0 +1,18 @@
+# Mensajes "+" opens the "Nuevo mensaje" sheet (people you follow, or empty hint). Read-only.
+# Env: TEST_EMAIL TEST_PASSWORD
+appId: com.idarko.lapeturnidad
+name: New chat sheet opens
+env:
+  TEST_EMAIL: ${TEST_EMAIL}
+  TEST_PASSWORD: ${TEST_PASSWORD}
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${TEST_EMAIL}", PASSWORD: "${TEST_PASSWORD}" }
+- tapOn: "Mensajes"
+- waitForAnimationToEnd
+- tapOn: "Nuevo mensaje"
+- extendedWaitUntil:
+    # The list title is hidden in the sheet; the row subtitle is the city (test account follows the admin in Tijuana).
+    visible: "Aún no sigues a nadie.*|Tijuana"
+    timeout: 8000

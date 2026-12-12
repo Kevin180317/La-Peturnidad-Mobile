@@ -4,7 +4,7 @@ import type {
   FoundPetWithDetails,
   Pet,
 } from "@/services/dashboard.service";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -12,6 +12,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 import { CARD, Chip, EmptyCard, PetThumb, RoundIconButton, SectionTitle, ToggleTile } from "@/components/kit/Kit";
 import { PetDetailModal } from "./PetDetailModal";
@@ -51,6 +52,7 @@ export function HomeTab({
   const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingPet, setEditingPet] = useState<Pet | null>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const handleSubmit = async (data: PetFormData) => {
     const ok = editingPet
@@ -62,9 +64,11 @@ export function HomeTab({
     }
   };
 
+  // El formulario va debajo de la lista: sin ocultarla y hacer scroll, "Editar" parecía regresar al inicio
   const handleStartEdit = (pet: Pet) => {
     setEditingPet(pet);
     setShowPetForm(true);
+    setShowPets(false);
   };
 
   const openNewPetForm = () => {
@@ -77,6 +81,7 @@ export function HomeTab({
 
   return (
     <ScrollView
+      ref={scrollRef}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       contentContainerClassName="p-5 pb-10"
     >
@@ -189,15 +194,19 @@ export function HomeTab({
 
       {/* Formulario de registro de mascota */}
       {showPetForm && (
-        <PetForm
+        <View
           key={editingPet?.id ?? "new"}
-          editingPet={editingPet}
-          onSubmit={handleSubmit}
-          onCancel={() => {
-            setShowPetForm(false);
-            setEditingPet(null);
-          }}
-        />
+          onLayout={(e) => scrollRef.current?.scrollTo({ y: e.nativeEvent.layout.y, animated: true })}
+        >
+          <PetForm
+            editingPet={editingPet}
+            onSubmit={handleSubmit}
+            onCancel={() => {
+              setShowPetForm(false);
+              setEditingPet(null);
+            }}
+          />
+        </View>
       )}
 
       <PetDetailModal

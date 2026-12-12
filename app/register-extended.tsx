@@ -296,7 +296,7 @@ export default function RegisterExtendedScreen() {
         error={phoneError}
       />
       <Field
-        label="Fecha de nacimiento"
+        label="Fecha de nacimiento *"
         icon="calendar-outline"
         placeholder={`DD/MM/AAAA (mayores de ${MIN_AGE})`}
         accessibilityLabel="Fecha de nacimiento"

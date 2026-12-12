@@ -2,6 +2,7 @@ import {
   authErrorMessage,
   authService,
   EMAIL_CONFIRMATION_REDIRECT_URL,
+  emailError,
   GENERIC_AUTH_ERROR,
   isRateLimitError,
   passwordError,
@@ -133,7 +134,26 @@ describe("passwordError", () => {
     expect(passwordError("12345678")).toMatch(/letras y números/);
   });
 
+  it("exige un símbolo", () => {
+    expect(passwordError("lucky2026")).toMatch(/símbolo/);
+  });
+
+  it("rechaza el mismo carácter 3 veces seguidas", () => {
+    expect(passwordError("1111111a!")).toMatch(/3 veces/);
+    expect(passwordError("luckyy2026!")).toBeNull();
+  });
+
   it("acepta una contraseña válida", () => {
-    expect(passwordError("lucky2026")).toBeNull();
+    expect(passwordError("lucky2026!")).toBeNull();
+  });
+});
+
+describe("emailError", () => {
+  it("valida el formato", () => {
+    expect(emailError("ana@correo.com")).toBeNull();
+    expect(emailError(" ana@correo.mx ")).toBeNull();
+    expect(emailError("ana@correo")).toMatch(/válido/);
+    expect(emailError("ana correo@x.com")).toMatch(/válido/);
+    expect(emailError("ana")).toMatch(/válido/);
   });
 });

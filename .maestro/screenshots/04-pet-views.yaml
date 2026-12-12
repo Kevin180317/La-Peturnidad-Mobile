@@ -26,8 +26,8 @@ env:
 - tapOn: "Luna"
 - waitForAnimationToEnd
 - tapOn: "Editar"
+# Editar hides the list and auto-scrolls to the form: no manual scroll.
 - waitForAnimationToEnd
-- scroll
 - takeScreenshot: ${OUT}/dash-pet-form-edit
 - scrollUntilVisible:
     element: "Cancelar"

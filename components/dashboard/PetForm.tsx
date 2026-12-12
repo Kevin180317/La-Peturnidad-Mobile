@@ -79,10 +79,11 @@ export function PetForm({ editingPet, onSubmit, onCancel }: PetFormProps) {
     try {
       await onSubmit({
         type: petType,
-        name: petName,
-        color: petColor,
+        // Sin trim, un espacio pasaba como nombre/color válido
+        name: petName.trim(),
+        color: petColor.trim(),
         size: petSize,
-        features: petFeatures || null,
+        features: petFeatures.trim() || null,
         image_url: petImageUrl,
       });
     } finally {

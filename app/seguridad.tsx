@@ -154,7 +154,7 @@ export default function SeguridadScreen() {
           <Text className="text-[13px] font-semibold text-[#211f1e] mb-1.5 ml-1">Nueva contraseña</Text>
           <View className="mb-4">
             <PasswordInput
-              placeholder="Mínimo 8, con letras y números"
+              placeholder="Mínimo 8, letras, números y símbolo"
               value={newPassword}
               onChangeText={setNewPassword}
               maxLength={LIMITS.password}
