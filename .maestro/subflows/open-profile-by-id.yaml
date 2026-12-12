@@ -1,0 +1,9 @@
+# Opens a public profile by user id (deep link). Seed users share names, so search by name is ambiguous.
+appId: com.idarko.lapeturnidad
+env:
+  USER_ID: ${USER_ID}
+---
+- openLink: lapeturnidad://perfil/${USER_ID}
+- extendedWaitUntil:
+    visible: "Seguidores"
+    timeout: 10000

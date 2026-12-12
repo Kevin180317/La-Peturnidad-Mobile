@@ -1,0 +1,77 @@
+# Test 2: request to follow a PRIVATE seed user (n % 5 == 0), cancel, request again, owner accepts, unfollow.
+# Env: SEED_EMAIL SEED_PASSWORD SEED_FIRST_NAME (requester, e.g. seed1 -> "Sofía")
+#      PRIVATE_EMAIL PRIVATE_PASSWORD (e.g. seed5@seed.invalid) PRIVATE_ID (uuid of that user)
+# Restores state: requester ends NOT following the private user.
+appId: com.idarko.lapeturnidad
+name: Seed - private profile follow request
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${SEED_EMAIL}", PASSWORD: "${SEED_PASSWORD}" }
+- runFlow:
+    file: ../subflows/open-profile-by-id.yaml
+    env: { USER_ID: "${PRIVATE_ID}" }
+- runFlow: ../subflows/reset-follow-state.yaml
+- assertVisible: "Perfil privado"
+- tapOn:
+    text: "Seguir"
+    below: "Seguidores"
+- extendedWaitUntil:
+    visible:
+      text: "Solicitado"
+      below: "Seguidores"
+    timeout: 8000
+# cancel then request again
+- tapOn:
+    text: "Solicitado"
+    below: "Seguidores"
+- extendedWaitUntil:
+    visible:
+      text: "Seguir"
+      below: "Seguidores"
+    timeout: 8000
+- tapOn:
+    text: "Seguir"
+    below: "Seguidores"
+- extendedWaitUntil:
+    visible:
+      text: "Solicitado"
+      below: "Seguidores"
+    timeout: 8000
+- launchApp
+- extendedWaitUntil:
+    visible: "Inicio"
+    timeout: 20000
+- runFlow: ../subflows/logout.yaml
+# owner accepts
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${PRIVATE_EMAIL}", PASSWORD: "${PRIVATE_PASSWORD}" }
+- tapOn: "Perfil"
+- scrollUntilVisible:
+    element: "Solicitudes de seguimiento"
+- tapOn: "Solicitudes de seguimiento"
+- extendedWaitUntil:
+    visible: "Personas que quieren seguirte"
+    timeout: 8000
+- tapOn: "Aceptar a ${SEED_FIRST_NAME}"
+- extendedWaitUntil:
+    visible: "No tienes solicitudes pendientes"
+    timeout: 8000
+- back
+- runFlow: ../subflows/logout.yaml
+# requester now follows: lock gone, then cleanup
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${SEED_EMAIL}", PASSWORD: "${SEED_PASSWORD}" }
+- runFlow:
+    file: ../subflows/open-profile-by-id.yaml
+    env: { USER_ID: "${PRIVATE_ID}" }
+- extendedWaitUntil:
+    visible:
+      text: "Siguiendo"
+      below: "Seguidores"
+    timeout: 8000
+- assertNotVisible: "Perfil privado"
+- runFlow: ../subflows/reset-follow-state.yaml
+- assertVisible: "Perfil privado"

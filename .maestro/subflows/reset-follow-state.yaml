@@ -1,0 +1,26 @@
+# On an open public profile: leaves the viewer NOT following and with no pending request.
+appId: com.idarko.lapeturnidad
+---
+- runFlow:
+    when:
+      visible:
+        text: "Siguiendo"
+        below: "Seguidores"
+    commands:
+      - tapOn:
+          text: "Siguiendo"
+          below: "Seguidores"
+- runFlow:
+    when:
+      visible:
+        text: "Solicitado"
+        below: "Seguidores"
+    commands:
+      - tapOn:
+          text: "Solicitado"
+          below: "Seguidores"
+- extendedWaitUntil:
+    visible:
+      text: "Seguir"
+      below: "Seguidores"
+    timeout: 8000

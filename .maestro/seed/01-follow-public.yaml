@@ -1,0 +1,35 @@
+# Test 1: follow a PUBLIC seed user, state persists, unfollow. One account.
+# Env: SEED_EMAIL SEED_PASSWORD (viewer, e.g. seed1@seed.invalid) PUBLIC_ID (uuid of a seed with n % 5 != 0).
+# Restores state: viewer ends NOT following the target.
+appId: com.idarko.lapeturnidad
+name: Seed - follow public profile
+---
+- runFlow:
+    file: ../subflows/login-as.yaml
+    env: { EMAIL: "${SEED_EMAIL}", PASSWORD: "${SEED_PASSWORD}" }
+- runFlow:
+    file: ../subflows/open-profile-by-id.yaml
+    env: { USER_ID: "${PUBLIC_ID}" }
+- runFlow: ../subflows/reset-follow-state.yaml
+- assertNotVisible: "Perfil privado"
+- tapOn:
+    text: "Seguir"
+    below: "Seguidores"
+- extendedWaitUntil:
+    visible:
+      text: "Siguiendo"
+      below: "Seguidores"
+    timeout: 8000
+# persisted server-side: reopen the profile
+- launchApp
+- extendedWaitUntil:
+    visible: "Inicio"
+    timeout: 20000
+- runFlow:
+    file: ../subflows/open-profile-by-id.yaml
+    env: { USER_ID: "${PUBLIC_ID}" }
+- assertVisible:
+    text: "Siguiendo"
+    below: "Seguidores"
+# cleanup
+- runFlow: ../subflows/reset-follow-state.yaml

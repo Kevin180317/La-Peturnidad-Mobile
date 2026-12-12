@@ -84,8 +84,8 @@ insert into public.user_profiles (
 )
 select
   s.id,
-  fn.a[1 + (s.n * 7) % 20],
-  ln.a[1 + (s.n * 13) % 20],
+  fn.a[1 + (s.n - 1) % 20], -- first x last is unique for n = 1..100
+  ln.a[1 + ((s.n - 1) / 20) * 4 + ((s.n - 1) % 20) % 4],
   '+52664' || lpad((1000000 + s.n)::text, 7, '0'),
   (current_date - make_interval(years => 19 + (s.n * 11) % 47, days => (s.n * 37) % 365))::date,
   c.cp,
@@ -98,7 +98,8 @@ from all_seed s
 join colonias c on c.idx = (s.n - 1) % 10
 cross join first_names fn
 cross join last_names ln
-on conflict (user_id) do nothing;
+-- re-running also renames profiles created by an older version of this seed (names used to repeat)
+on conflict (user_id) do update set first_name = excluded.first_name, last_name = excluded.last_name;
 
 -- 3. Pets (only for users that still have none, so re-runs do not add more) --
 with pet_names as (
